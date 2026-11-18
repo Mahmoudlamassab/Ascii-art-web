@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ASCII Art Generator</title>
+    <style>
+        body { font-family: sans-serif; max-width: 800px; margin: 40px auto; padding: 0 20px; }
+        textarea { width: 100%; font-family: monospace; }
+        pre { background: #f4f4f4; padding: 15px; border-radius: 5px; overflow-x: auto; font-family: monospace; }
+        .error { color: #d9534f; background: #fdf7f7; padding: 10px; border-left: 3px solid #d9534f; }
+    </style>
+</head>
+<body>
+    <h1>ASCII Art Web</h1>
+
+    <form action="/ascii-art" method="POST">
+        <label for="text"><strong>Text to Convert:</strong></label><br>
+        <textarea id="text" name="text" rows="4" placeholder="Type something..." required>{{.InputText}}</textarea><br><br>
+
+        <label for="banner"><strong>Banner Style:</strong></label>
+        <select id="banner" name="banner">
+            <option value="standard" {{if eq .Banner "standard"}}selected{{end}}>Standard</option>
+            <option value="shadow" {{if eq .Banner "shadow"}}selected{{end}}>Shadow</option>
+            <option value="thinkertoy" {{if eq .Banner "thinkertoy"}}selected{{end}}>Thinkertoy</option>
+        </select><br><br>
+
+        <button type="submit">Generate</button>
+    </form>
+
+    <hr>
+
+    {{if .Error}}
+        <div class="error">
+            <p><strong>Error:</strong> {{.Error}}</p>
+        </div>
+    {{end}}
+
+    {{if .ASCIIResult}}
+        <h2>Result:</h2>
+        <pre>{{.ASCIIResult}}</pre>
+    {{end}}
+</body>
+</html>
