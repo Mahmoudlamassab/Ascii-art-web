@@ -1,44 +1,47 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ASCII Art Generator</title>
-    <style>
-        body { font-family: sans-serif; max-width: 800px; margin: 40px auto; padding: 0 20px; }
-        textarea { width: 100%; font-family: monospace; }
-        pre { background: #f4f4f4; padding: 15px; border-radius: 5px; overflow-x: auto; font-family: monospace; }
-        .error { color: #d9534f; background: #fdf7f7; padding: 10px; border-left: 3px solid #d9534f; }
-    </style>
-</head>
-<body>
-    <h1>ASCII Art Web</h1>
+<!DOCTYPE html>                                          <!-- HTML5 declaration: tells the browser to use modern standards -->
+<html lang="en">                                         <!-- root element of the page; lang declares the language -->
+<head>                                                   <!-- metadata section: not displayed on the page -->
+    <meta charset="UTF-8">                               <!-- text is UTF-8 encoded so characters like é are read correctly -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- scales the page to the device width (mobile) -->
+    <title>ASCII Art Generator</title>                   <!-- text shown in the browser tab -->
+    <style>                                             
+        body { font-family: sans-serif; max-width: 800px; margin: 40px auto; padding: 0 20px; } /* readable font, centred column 800px wide, side padding */
+        textarea { width: 100%; font-family: monospace; box-sizing: border-box; } /* full width; monospace keeps the input aligned; border-box stops padding from widening it */
+        pre { background: grey; padding: 15px; border-radius: 5px; overflow-x: auto; font-family: monospace; } /* grey box for the art; monospace keeps columns aligned; scrollbar if a line is too wide */
+        .error { background: #fdecea; color: #b71c1c; border: 1px solid #f5c2c0; padding: 10px 15px; border-radius: 5px; } /* red-tinted box so errors stand out */
+    </style>                                             <!-- end of the CSS -->
+</head>                                                  <!-- end of the metadata section -->
+<body>                                                   <!-- everything the user sees goes inside body -->
+    <h1>ASCII Art Web</h1>                               <!-- main page heading -->
 
-    <form action="/ascii-art" method="POST">
-        <label for="text"><strong>Text to Convert:</strong></label><br>
-        <textarea id="text" name="text" rows="4" placeholder="Type something..." required>{{.InputText}}</textarea><br><br>
+    <form action="/ascii-art" method="POST">             <!-- sends the form to /ascii-art using POST, matching the route and the method check -->
+        <label for="text"><strong>Text to Convert:</strong></label> <!-- label; for="text" links it to the element with id="text" -->
 
-        <label for="banner"><strong>Banner Style:</strong></label>
-        <select id="banner" name="banner">
-            <option value="standard" {{if eq .Banner "standard"}}selected{{end}}>Standard</option>
-            <option value="shadow" {{if eq .Banner "shadow"}}selected{{end}}>Shadow</option>
-            <option value="thinkertoy" {{if eq .Banner "thinkertoy"}}selected{{end}}>Thinkertoy</option>
-        </select><br><br>
+        <!-- the newline after the opening textarea tag is dropped by the parser, so the text starts on the next line --> <textarea id="text" name="text" rows="4" placeholder="Type something..." required>
+{{.InputText}}</textarea>                                <!-- re-fills the box with the user's last text; closing tag ends the textarea -->
 
-        <button type="submit">Generate</button>
-    </form>
+        <label for="banner"><strong>Banner Style:</strong></label> <!-- label for the dropdown -->
+        <select id="banner" name="banner">               <!-- dropdown; name="banner" is the key the handler reads with PostForm.Get("banner") -->
+            <option value="standard" {{if eq .Banner "standard"}}selected{{end}}>Standard</option>     <!-- value is what gets sent; selected keeps it chosen after submit -->
+            <option value="shadow" {{if eq .Banner "shadow"}}selected{{end}}>Shadow</option>           <!-- must match the banner file name exactly -->
+            <option value="thinkertoy" {{if eq .Banner "thinkertoy"}}selected{{end}}>Thinkertoy</option> <!-- the template compares the stored banner with this value -->
+        </select>                                        <!-- end of the dropdown -->
 
-    <hr>
+        <button type="submit">Generate</button>          <!-- type="submit" sends the form when clicked -->
+    </form>                                              <!-- end of the form -->
 
-    {{if .Error}}
-        <div class="error">
-            <p><strong>Error:</strong> {{.Error}}</p>
-        </div>
-    {{end}}
+    <hr>                                                 <!-- horizontal line separating the form from the output -->
 
-    {{if .ASCIIResult}}
-        <h2>Result:</h2>
-        <pre>{{.ASCIIResult}}</pre>
-    {{end}}
-</body>
-</html>
+    {{if .Error}}                                        <!-- render this block only when Error is not empty -->
+    <div class="error" aria-live="polite">               <!-- red box from the CSS; aria-live makes screen readers announce it -->
+        <p><strong>Error:</strong> {{.Error}}</p>        <!-- the message; html/template escapes it so it is displayed safely -->
+    </div>                                               <!-- end of the error box -->
+    {{end}}                                              <!-- end of the if block -->
+
+    {{if .ASCIIResult}}                                  <!-- render this block only when there is art to show -->
+    <h2>Result:</h2>                                     <!-- heading above the output -->
+    <!-- pre keeps spaces and line breaks exactly as they are --> <pre>
+{{.ASCIIResult}}</pre>                                   <!-- the newline after pre is dropped by the parser, so the art starts on the next line -->
+    {{end}}                                              <!-- end of the if block -->
+</body>                                                  <!-- end of the visible content -->
+</html>                                                  <!-- end of the document -->
